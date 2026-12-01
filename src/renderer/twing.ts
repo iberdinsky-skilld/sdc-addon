@@ -13,7 +13,21 @@ import { castVarsAttributes } from './attributes.ts'
 import { htmlCva, HTML_CVA_ARGUMENTS } from './cva.ts'
 import { createWrapperRenderer, isStory } from './story.ts'
 
-export { twigArgs } from './nodes.ts'
+import { twigArgs as slotArgs } from './nodes.ts'
+
+// vite-plugin-twing-drupal wraps each array of the context in an object without
+// `length` or indexes (`|length` counted the joined text). A list prop goes as
+// a Map instead, as Twing keeps its own lists, which the plugin leaves alone.
+export const twigArgs = (
+  args: Record<string, unknown>,
+  slots: readonly string[]
+): Record<string, unknown> => {
+  const out = slotArgs(args, slots)
+  for (const [key, value] of Object.entries(out))
+    if (Array.isArray(value))
+      out[key] = new Map(value.map((item: unknown, i) => [i, item]))
+  return out
+}
 
 type SdcEnv = TwingSynchronousEnvironment & {
   __sdcMergeOverridden?: boolean

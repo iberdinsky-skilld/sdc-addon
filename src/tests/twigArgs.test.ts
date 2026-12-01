@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest'
 import Twig from 'twig'
 import DrupalAttribute from 'drupal-attribute'
 import { PrintableArray, twigArgs } from '../renderer/nodes.ts'
+import { twigArgs as twingTwigArgs } from '../renderer/twing.ts'
+import twing from 'twing'
 
 describe('twigArgs', () => {
   test('wraps slot values, nested lists included, and leaves props alone', () => {
@@ -67,5 +69,37 @@ describe('twigArgs', () => {
     expect(print.render(twigArgs({ c: ['<a>', '<b>'] }, ['c']))).toBe('<a><b>')
     const loop = Twig.twig({ data: '{% for x in c %}[{{ x }}]{% endfor %}' })
     expect(loop.render(twigArgs({ c: '<a>' }, ['c']))).toBe('[<a>]')
+  })
+})
+
+describe('Twing: |length of a list prop', () => {
+  // What vite-plugin-twing-drupal does with each array in the context.
+  class PluginWrapper {
+    constructor(public items: unknown[]) {}
+    [Symbol.iterator]() {
+      return this.items[Symbol.iterator]()
+    }
+    toString() {
+      return this.items.join('\n')
+    }
+  }
+  const render = (context: Record<string, unknown>): string => {
+    const wrapped = Object.fromEntries(
+      Object.entries(context).map(([key, value]) => [
+        key,
+        Array.isArray(value) ? new PluginWrapper(value) : value,
+      ])
+    )
+    const env = twing.createSynchronousEnvironment(
+      twing.createSynchronousArrayLoader({
+        t: '{{ tabs|length }}:{{ tabs[0] }}',
+      })
+    )
+    return env.render('t', wrapped)
+  }
+
+  test('counts the items, not the joined text', () => {
+    const tabs = ['first tab', 'second tab']
+    expect(render(twingTwigArgs({ tabs }, []))).toBe('2:first tab')
   })
 })
