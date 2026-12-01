@@ -19,7 +19,12 @@ import {
 
 const PORT = { twig: 6107, twing: 6108 } as const
 
-describe.each(ENGINES)('every story renders on %s', (engine) => {
+// SDC_E2E_ENGINES narrows the run, e.g. `twing` on Windows in CI.
+const engines = ENGINES.filter((engine) =>
+  (process.env['SDC_E2E_ENGINES'] ?? engine).split(',').includes(engine)
+)
+
+describe.each(engines)('every story renders on %s', (engine) => {
   let server: ChildProcess | undefined
   let browser: Browser | undefined
   const base = `http://localhost:${PORT[engine]}`

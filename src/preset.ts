@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { dirname, relative } from 'node:path'
+import { dirname, normalize, relative } from 'pathe'
 import { fileURLToPath } from 'node:url'
 import YamlStoriesPlugin from './vite/storybookYamlStories.ts'
 import { yamlStoriesIndexer } from './vite/storyIndexer.ts'
@@ -150,7 +150,9 @@ export async function viteFinal(
         // One build, so the runtime's patches reach drupal-twig-extensions too.
         {
           find: /^drupal-attribute$/,
-          replacement: fileURLToPath(import.meta.resolve('drupal-attribute')),
+          replacement: normalize(
+            fileURLToPath(import.meta.resolve('drupal-attribute'))
+          ),
         },
       ],
     },
@@ -197,7 +199,7 @@ export const staticDirs = (
         if (seen.has(dir)) continue
         seen.add(dir)
 
-        const relDir = relative(nsRoot, dir).replace(/\\/g, '/')
+        const relDir = relative(nsRoot, dir)
         iconDirs.push({ from: dir, to: `/sdc-icons/${ns}/${relDir}` })
       }
     }

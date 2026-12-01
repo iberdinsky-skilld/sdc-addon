@@ -1,5 +1,5 @@
 import { readdirSync } from 'node:fs'
-import { dirname, join, relative, sep } from 'node:path'
+import { dirname, join, relative, sep } from 'pathe'
 
 export const isRemoteUrl = (s: string): boolean => /^https?:\/\//.test(s)
 
@@ -98,7 +98,7 @@ export function listDir(root: string): DirEntry[] {
       return {
         path,
         name: entry.name,
-        relative: relative(root, path).split(sep).join('/'),
+        relative: relative(root, path),
         isDirectory: entry.isDirectory(),
       }
     })

@@ -9,7 +9,11 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -19,10 +23,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Type-check
+        # Windows checks out CRLF; formatting and types do not depend on the OS.
+        if: runner.os == 'Linux'
         run: npm run typecheck
       - name: Lint
+        if: runner.os == 'Linux'
         run: npm run lint
       - name: Check formatting
+        if: runner.os == 'Linux'
         run: npm run format:check
       - name: Run tests
         run: npm run test -- --run
@@ -30,7 +38,11 @@ jobs:
           CI: true
 
   e2e:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -45,3 +57,7 @@ jobs:
         run: npm run build
       - name: Render every story on both Twig engines
         run: npm run test:e2e
+        env:
+          # Twing only until vite-plugin-twig-drupal finds components in
+          # subfolders on Windows.
+          SDC_E2E_ENGINES: ${{ runner.os == 'Windows' && 'twing' || 'twig,twing' }}

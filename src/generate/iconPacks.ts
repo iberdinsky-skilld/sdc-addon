@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { resolve, basename, dirname, extname, relative } from 'node:path'
+import { resolve, basename, dirname, extname, relative } from 'pathe'
 import { parse as parseYaml } from 'yaml'
 import { namespaceFiles, type NamespaceRoots } from './namespaces.ts'
 import { isRemoteUrl, listDir, posixDirname } from '../utils.ts'
@@ -145,7 +145,7 @@ export function loadIconPackFile(
 
   // Relative, so it works when Storybook is served from a sub-path.
   const toUrl = (absPath: string) =>
-    `sdc-icons/${ns}/${relative(nsRoot, absPath).replace(/\\/g, '/')}`
+    `sdc-icons/${ns}/${relative(nsRoot, absPath)}`
 
   for (const [packId, value] of Object.entries(raw)) {
     const packDef = readIconPackDef(value)

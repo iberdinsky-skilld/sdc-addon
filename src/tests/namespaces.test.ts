@@ -146,3 +146,28 @@ describe('Namespaces - utilities (unit/integration)', () => {
     }
   })
 })
+
+// Windows: node:path gives `C:\...`, Vite gives `C:/...`; both must match and
+// generated imports must not carry `\`.
+describe('Namespaces - Windows-style paths', () => {
+  test('a path with backslashes maps to the same namespace and component', () => {
+    const tmpRoot = mkdtempSync(join(tmpdir(), 'sdc-win-'))
+    try {
+      const cardDir = join(tmpRoot, 'components', 'card')
+      mkdirSync(cardDir, { recursive: true })
+      writeFileSync(join(cardDir, 'card.component.yml'), 'name: Card')
+      const namespaces = toNamespaces({
+        namespace: '',
+        namespaces: { theme: tmpRoot.replace(/\//g, '\\') },
+      })
+      const backslashed = cardDir.replace(/\//g, '\\')
+      expect(namespaces.pathToNamespace(backslashed, true)).toBe('theme:card')
+      expect(namespaces.pathToNamespace(cardDir)).toBe('@theme/card')
+      expect(resolveComponentPath('theme', 'card', namespaces)).not.toContain(
+        '\\'
+      )
+    } finally {
+      rmSync(tmpRoot, { recursive: true, force: true })
+    }
+  })
+})

@@ -1,7 +1,7 @@
 // The CSF module generated for a *.component.yml.
 import type { Args, ArgTypes, Globals } from 'storybook/internal/types'
 import type { Parameters } from '@storybook/html-vite'
-import { basename } from 'node:path'
+import { basename } from 'pathe'
 import { jsLiteral } from '../utils.ts'
 import type { LocalCssImport } from './libraryAssets.ts'
 import type { ExternalAsset } from '../sdc.d.ts'

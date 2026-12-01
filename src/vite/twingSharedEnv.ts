@@ -36,3 +36,18 @@ export function injectTwingEnvAliases(
     ${TWING_ENV_LOADER_LINE}`
   return code.replace(TWING_ENV_LOADER_LINE, aliasCode)
 }
+
+// vite-plugin-twing-drupal writes Windows paths with `\` into this module's
+// template keys and imports, where `\` is an escape; until it normalizes them.
+export const posixTwingEnvPaths = (code: string): string =>
+  code
+    .replace(
+      /^(\s*)'([^'\n\\]*\\[^'\n]*)':/gm,
+      (_match, indent: string, key: string) =>
+        `${indent}'${key.replace(/\\/g, '/')}':`
+    )
+    .replace(
+      /(from\s+')([^'\n\\]*\\[^'\n]*)'/g,
+      (_match, from: string, specifier: string) =>
+        `${from}${specifier.replace(/\\/g, '/')}'`
+    )

@@ -7,7 +7,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join } from 'pathe'
 import { listDir, posixDirname } from '../utils.ts'
 import { collectStoryFilesSync } from '../generate/componentFiles.ts'
 import { readNamespaceYamlData } from '../generate/remoteIcons.ts'
@@ -54,7 +54,8 @@ describe('listDir', () => {
   })
 
   test('an unreadable subdirectory makes the whole listing empty, not an error', () => {
-    if (process.getuid?.() === 0) return // root ignores permissions
+    // root and Windows ignore chmod
+    if (process.getuid?.() === 0 || process.platform === 'win32') return
     const root = tmp()
     const locked = join(root, 'locked')
     try {

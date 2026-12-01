@@ -1,5 +1,5 @@
 // Vite plugin that turns a *.component.yml into a Storybook CSF module.
-import { dirname, basename, join } from 'node:path'
+import { dirname, basename, join } from 'pathe'
 import type { Plugin, Rollup } from 'vite'
 import type { Args, ArgTypes } from 'storybook/internal/types'
 import type { GenerateOptions } from 'json-schema-faker'

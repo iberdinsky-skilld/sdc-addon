@@ -4,7 +4,11 @@ import type { ModuleNode, Plugin, Rollup } from 'vite'
 import { iconPackFiles, loadIconPackFile } from '../generate/iconPacks.ts'
 import { inlineRemoteIcons } from '../generate/remoteIcons.ts'
 import type { TwingNamespaceRoots } from '../generate/namespaces.ts'
-import { injectTwingEnvAliases, TWING_ENV_ID } from './twingSharedEnv.ts'
+import {
+  injectTwingEnvAliases,
+  posixTwingEnvPaths,
+  TWING_ENV_ID,
+} from './twingSharedEnv.ts'
 import type { ResolveIconSource } from '../sdc.d.ts'
 import { jsLiteral } from '../utils.ts'
 import { TWIG_FILE_RE } from '../constants.ts'
@@ -149,7 +153,8 @@ if (typeof document !== 'undefined') {
       const isSharedEnv = id === TWING_ENV_ID
       if (!isSharedEnv && !TWIG_FILE_RE.test(id)) return null
       if (code.includes(INJECTED_GUARD)) return null
-      if (isSharedEnv) code = injectTwingEnvAliases(code, namespaces)
+      if (isSharedEnv)
+        code = injectTwingEnvAliases(posixTwingEnvPaths(code), namespaces)
 
       // Inject registerSdcRuntime(<env>) right after the lib sets up its env.
       const variants = [

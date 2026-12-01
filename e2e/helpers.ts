@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess } from 'node:child_process'
+import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { createReadStream, statSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { extname, join, normalize } from 'node:path'
@@ -27,6 +27,9 @@ export const waitForServer = async (port: number): Promise<void> => {
   throw new Error(`Storybook on port ${port} did not start in time`)
 }
 
+// Windows finds `npx` only through a shell and has no process groups.
+const isWindows = process.platform === 'win32'
+
 const storybookEnv = (engine: Engine, nodeEnv: string) => ({
   ...process.env,
   SDC_TWIG_LIB: engine,
@@ -42,7 +45,8 @@ export const startStorybook = (
     cwd,
     env: storybookEnv(engine, 'development'),
     stdio: 'ignore',
-    detached: true,
+    detached: !isWindows,
+    shell: isWindows,
   })
 
 export const buildStorybook = (
@@ -54,7 +58,12 @@ export const buildStorybook = (
     const child = spawn(
       'npx',
       ['storybook', 'build', '-o', outDir, '--quiet'],
-      { cwd, env: storybookEnv(engine, 'production'), stdio: 'ignore' }
+      {
+        cwd,
+        env: storybookEnv(engine, 'production'),
+        stdio: 'ignore',
+        shell: isWindows,
+      }
     )
     child.on('error', reject)
     child.on('exit', (code) =>
@@ -67,7 +76,9 @@ export const buildStorybook = (
 export const stop = (child: ChildProcess | undefined): void => {
   if (!child?.pid) return
   try {
-    process.kill(-child.pid, 'SIGTERM')
+    if (isWindows)
+      spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'])
+    else process.kill(-child.pid, 'SIGTERM')
   } catch {
     /* already gone */
   }
