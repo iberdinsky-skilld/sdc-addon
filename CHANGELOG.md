@@ -1,3 +1,19 @@
+# v0.31.0 (Tue Dec 01 2026)
+
+#### 🚀 Enhancement
+
+- Component status as a story tag; Twing |length of list props [#162](https://github.com/iberdinsky-skilld/sdc-addon/pull/162) ([@iberdinsky-skilld](https://github.com/iberdinsky-skilld))
+
+#### 🐛 Bug Fix
+
+- Paths work on Windows [#160](https://github.com/iberdinsky-skilld/sdc-addon/pull/160) ([@iberdinsky-skilld](https://github.com/iberdinsky-skilld))
+
+#### Authors: 1
+
+- [@iberdinsky-skilld](https://github.com/iberdinsky-skilld)
+
+---
+
 # v0.30.1 (Fri Nov 27 2026)
 
 #### 🐛 Bug Fix
