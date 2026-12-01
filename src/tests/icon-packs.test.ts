@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, expect, test } from 'vitest'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join } from 'pathe'
 import { toNamespaces, type NamespaceRoots } from '../generate/namespaces.ts'
 import {
   loadIconPackFile,

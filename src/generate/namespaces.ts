@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { basename, join, resolve, sep, relative } from 'node:path'
+import { basename, join, normalize, resolve, sep, relative } from 'pathe'
 import { cwd } from 'node:process'
 import type {
   NamespaceDefinition,
@@ -67,13 +67,20 @@ export class Namespaces {
   private stripTrailingSlash = (p: string) => p.replace(/\/+$/g, '')
 
   constructor(namespaceDefinition: NamespaceDefinition) {
-    this.namespaces = namespaceDefinition.namespaces ?? {}
+    // Resolved with pathe: `/` on Windows too, like the ids Vite gives.
+    this.namespaces = Object.fromEntries(
+      Object.entries(namespaceDefinition.namespaces ?? {}).map(([ns, path]) => [
+        ns,
+        resolve(path),
+      ])
+    )
 
     // Explicit namespace, else the cwd directory name (the Drupal theme case).
+    const root = resolve(cwd())
     if (namespaceDefinition.namespace) {
-      this.namespaces[namespaceDefinition.namespace] = cwd()
+      this.namespaces[namespaceDefinition.namespace] = root
     } else {
-      this.namespaces[basename(cwd())] = cwd()
+      this.namespaces[basename(root)] = root
     }
 
     logger.info(`REGISTER NAMESPACES: ${JSON.stringify(this.namespaces)}`)
@@ -115,7 +122,7 @@ export class Namespaces {
   }
 
   public find = (fsPath: string): string => {
-    const fp = this.stripTrailingSlash(fsPath)
+    const fp = this.stripTrailingSlash(normalize(fsPath))
 
     let bestPath = ''
     let bestNs = ''
@@ -132,10 +139,8 @@ export class Namespaces {
     return bestNs
   }
 
-  public pathToNamespace(
-    fsPath: string,
-    makeComponentIdFormat = false
-  ): string {
+  public pathToNamespace(path: string, makeComponentIdFormat = false): string {
+    const fsPath = normalize(path)
     const ns = this.find(fsPath)
     const root = this.namespaces[ns]
     if (!ns || root === undefined) {
@@ -156,11 +161,7 @@ export class Namespaces {
         )
       }
 
-      let rel = relative(componentsDir, fsPath)
-
-      if (sep !== '/') {
-        rel = rel.split(sep).join('/')
-      }
+      const rel = relative(componentsDir, fsPath)
 
       if (makeComponentIdFormat) {
         return `${ns}:${rel}`

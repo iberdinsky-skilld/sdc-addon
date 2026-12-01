@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import type { SDCSchema } from '../sdc.d.ts'
 import componentMetadata from '../generate/componentMetadata'
 import { cwd } from 'node:process'
-import { dirname, relative } from 'node:path'
+import { dirname, relative } from 'pathe'
 
 describe('componentMetadata', () => {
   test('returns correct metadata for given id and content', () => {

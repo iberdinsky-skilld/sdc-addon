@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join } from 'pathe'
 import { toNamespaces } from '../generate/namespaces.ts'
 import { logger } from '../logger.ts'
 import {

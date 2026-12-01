@@ -26,6 +26,14 @@ describe('utils', () => {
     expect(toIdentifier('a-b:c')).toBe('abc')
   })
 
+  test('deriveGroupFromPath reads a Windows path', () => {
+    expect(
+      deriveGroupFromPath(
+        'C:\\theme\\components\\atoms\\button\\button.component.yml'
+      )
+    ).toBe('atoms')
+  })
+
   test('deriveGroupFromPath extracts group or falls back to SDC', () => {
     const p1 = join(
       '/root',

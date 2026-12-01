@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import { describe, expect, test } from 'vitest'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join } from 'pathe'
 import { createSdcTwigRuntimeHooks } from '../vite/sdcTwigRuntime.ts'
 import {
   injectTwingEnvAliases,
+  posixTwingEnvPaths,
   twingEnvAliases,
 } from '../vite/twingSharedEnv.ts'
 import type { TwingNamespaceRoots } from '../generate/namespaces.ts'
@@ -113,4 +114,25 @@ describe('twing shared environment (plugin >= 1.1.4)', () => {
       rmSync(root, { recursive: true, force: true })
     }
   })
+})
+
+test('Windows paths in the env module become / in keys and imports only', () => {
+  const code = [
+    "import createSDCLoader from '/node_modules\\vite-plugin-twing-drupal\\src\\loader\\createSDCLoader.js';",
+    'const t0 = "a\\\\b";',
+    'const allSources = {',
+    "  'badge/badge.twig': t0,",
+    "  'components\\badge\\badge.twig': t0",
+    '};',
+  ].join('\n')
+  expect(posixTwingEnvPaths(code)).toBe(
+    [
+      "import createSDCLoader from '/node_modules/vite-plugin-twing-drupal/src/loader/createSDCLoader.js';",
+      'const t0 = "a\\\\b";',
+      'const allSources = {',
+      "  'badge/badge.twig': t0,",
+      "  'components/badge/badge.twig': t0",
+      '};',
+    ].join('\n')
+  )
 })

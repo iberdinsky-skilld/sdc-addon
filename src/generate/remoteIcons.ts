@@ -1,6 +1,6 @@
 // CDN icons, fetched at build time and inlined.
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join } from 'pathe'
 import { parse as parseYaml } from 'yaml'
 import { isRemoteUrl, listDir } from '../utils.ts'
 import {

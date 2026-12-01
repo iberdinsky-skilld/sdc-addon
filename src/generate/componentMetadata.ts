@@ -1,4 +1,4 @@
-import { basename, dirname, relative } from 'node:path'
+import { basename, dirname, relative } from 'pathe'
 import type { SDCSchema } from '../sdc.d.ts'
 import { cwd } from 'node:process'
 

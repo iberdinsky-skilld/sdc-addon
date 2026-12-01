@@ -1,6 +1,6 @@
 // Reading a component's *.component.yml and its *.story.yml files.
 import { readFileSync } from 'node:fs'
-import { basename, dirname, relative } from 'node:path'
+import { basename, dirname, relative } from 'pathe'
 import { cwd } from 'node:process'
 import { parse as parseYaml } from 'yaml'
 import type { JSONSchema4 } from 'json-schema'
