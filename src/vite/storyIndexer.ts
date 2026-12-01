@@ -63,9 +63,13 @@ export const yamlStoriesIndexer = (validate?: string | boolean): Indexer => ({
         ...settings?.stories,
         ...loadStoryFilesSync(fileName),
       }
+      // experimental, deprecated, obsolete: filterable in the sidebar.
+      const status =
+        content.status && content.status !== 'stable' ? [content.status] : []
       const tags = [
         ...(settings?.tags ?? []),
         ...(content.noUi === true ? ['no-ui'] : []),
+        ...status,
       ]
 
       const disabledStories = settings?.disabledStories ?? []

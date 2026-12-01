@@ -336,6 +336,27 @@ thirdPartySettings:
     }
   })
 
+  test('a status other than stable becomes a tag', async () => {
+    const tmpRoot = mkdtempSync(join(tmpdir(), 'sdc-idx-'))
+    try {
+      const compDir = join(tmpRoot, 'components', 'item')
+      mkdirSync(compDir, { recursive: true })
+      const file = join(compDir, 'item.component.yml')
+      const tagsFor = async (status: string) => {
+        writeFileSync(file, `name: Item\nstatus: ${status}`, 'utf8')
+        const index = await yamlStoriesIndexer().createIndex(file, {
+          makeTitle: (s?: string) => s ?? '',
+        })
+        return index[0]?.tags
+      }
+      expect(await tagsFor('experimental')).toEqual(['experimental'])
+      expect(await tagsFor('deprecated')).toEqual(['deprecated'])
+      expect(await tagsFor('stable')).toEqual([])
+    } finally {
+      rmSync(tmpRoot, { recursive: true, force: true })
+    }
+  })
+
   test('variant twig files are not imported in the generated module', async () => {
     const tmpRoot = mkdtempSync(join(tmpdir(), 'sdc-vite-'))
     try {
