@@ -1,3 +1,15 @@
+# v0.31.1 (Sat Dec 05 2026)
+
+#### 🐛 Bug Fix
+
+- Storybook 11.0.2, vite-plugin-twig-drupal 1.7.1 [#165](https://github.com/iberdinsky-skilld/sdc-addon/pull/165) ([@iberdinsky-skilld](https://github.com/iberdinsky-skilld))
+
+#### Authors: 1
+
+- [@iberdinsky-skilld](https://github.com/iberdinsky-skilld)
+
+---
+
 # v0.31.0 (Tue Dec 01 2026)
 
 #### 🚀 Enhancement
