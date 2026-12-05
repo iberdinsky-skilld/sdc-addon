@@ -57,7 +57,3 @@ jobs:
         run: npm run build
       - name: Render every story on both Twig engines
         run: npm run test:e2e
-        env:
-          # Twing only until vite-plugin-twig-drupal finds components in
-          # subfolders on Windows.
-          SDC_E2E_ENGINES: ${{ runner.os == 'Windows' && 'twing' || 'twig,twing' }}
